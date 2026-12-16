@@ -1,0 +1,10 @@
+# Private recordings and exports
+/Videos/
+*.[mM][pP]4
+*.[mM][oO][vV]
+*.[wW][eE][bB][mM]
+*.[mM][kK][vV]
+*.[mM]4[vV]
+*.[aA][vV][iI]
+.DS_Store
+__pycache__/
