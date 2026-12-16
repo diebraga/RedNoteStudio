@@ -88,3 +88,28 @@ class Form(unittest.TestCase):
             self.assertEqual(run.call_count, 2)
             run.assert_any_call(["/usr/bin/open", "-a", "Google Chrome", URL], check=True)
             run.assert_any_call(["/usr/bin/open", "-R", str(path)], check=True)
+
+
+class ExplicitUpload(unittest.TestCase):
+    def test_local_only_and_duplicate_guard(self):
+        import uploader as u
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp, patch.object(u, "HOME", Path(tmp)/"data"), \
+                patch.object(u, "VIDEOS", Path(tmp)), patch.object(u, "current_chrome") as regular, \
+                patch.object(u, "upload") as automated, patch("builtins.print"):
+            file = Path(tmp)/"vid-00009.mp4"
+            file.write_bytes(b"test")
+            self.assertEqual(u.main(["inspect", "latest"]), 0)
+            self.assertFalse(u.HOME.exists())
+            for action in ("list", "status", "history"):
+                u.main([action])
+            regular.assert_not_called()
+            automated.assert_not_called()
+            u.main(["upload", "latest"])
+            regular.assert_called_once()
+            automated.assert_not_called()
+            u.main(["mark", "9", "uploaded", "--sha256", u.digest(file)])
+            file.rename(Path(tmp)/"renamed.mp4")
+            self.assertEqual(u.main(["inspect", "latest"]), 2)
+            self.assertEqual(u.main(["upload", "latest"]), 1)
+            regular.assert_called_once()
