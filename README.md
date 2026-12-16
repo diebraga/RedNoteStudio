@@ -9,3 +9,44 @@ Run **Automatic.command** once from this folder on macOS. This registers a per-u
 - Requires /usr/bin/python3 with Pillow, NumPy and SciPy, Swift command line tools, FFmpeg, Tesseract and whisper-cli with ~/.cache/openwhispr/whisper-models/ggml-base.bin. The bundled chi_sim.traineddata is from https://github.com/tesseract-ocr/tessdata_fast under Apache 2.0 (LICENSE-tessdata).
 
 Optimized for the portrait Duolingo repeat-after-me layout. Prefer separate tracks and a full-height phone. Legacy mode expects the 2940 × 1912 centered view, warm foreground and lower-right camera used in the dinner recording. Other layouts, lighting, exercises or languages may require manual editing. The editor uses visible Mandarin prompts as practice captions. Pinyin is machine-generated. It is not a pronunciation assessment. Face landmarks or motion are approximate reaction cues. Review the export before posting.
+
+## Prepare a RedNote video in Microsoft Edge
+
+The editor only writes local files. Run the separate CLI below when you want to send one MP4 to RedNote Creator. You choose the account and publish manually. Neither the editor nor the CLI clicks Publish.
+
+### Setup on macOS
+
+Install Microsoft Edge. In the project folder run the following once. The upload dependency is isolated in the ignored runtime folder. Skip the pip line if runtime is already installed.
+
+```sh
+cd ~/Documents/RedNoteStudio
+/usr/bin/python3 -m pip install --target runtime -r requirements-upload.txt
+./rednote list
+```
+
+### First upload
+
+1. Compare the initial list against your posts and drafts in RedNote Creator. Record any existing posts with `./rednote mark 2 published` or drafts with `./rednote mark 3 draft`. These commands only update local history.
+2. Run `./rednote upload 6` for vid-00006.mp4. A filename such as `./rednote upload lesson.mp4` also works. The terminal previews a preset Chinese title and a request for pronunciation feedback. Customize them with `--title '北京的四季' --description '我的发音怎么样？ #学中文'`.
+3. Sign in to the dedicated Edge profile and make sure the right account and an empty video form are visible. Type SEND in Terminal to start transferring this file. Any other input cancels. Selecting the file can start a remote upload immediately.
+4. Check processing, captions, title, thumbnail and hashtags in Edge. Tags are plain text and may need selection in the portal. Publish or save a draft yourself. Only press Enter in Terminal when finished, as this closes the dedicated browser.
+5. Type published or draft after confirming that result on RedNote. Press Enter to leave it pending if uncertain. No website history is imported.
+
+### Local history and duplicate prevention
+
+| Command | Effect |
+| --- | --- |
+| `./rednote list` | Scan nonempty MP4s directly in Videos and show filename, state and SHA-256 prefix. |
+| `./rednote status` | Count local files and show states by distinct content. |
+| `./rednote history` | Show discoveries and status changes in UTC, including files since removed. |
+| `./rednote mark 6 ready` | Make a checked, unsent file eligible for the queue. |
+| `./rednote upload` | Prepare the first ready video in filename order. |
+| `./rednote mark 6 unverified` | Keep a file out of the automatic queue pending a check. |
+
+The first nonempty scan marks existing videos unverified. Later new content becomes ready. An explicit number can select an unverified video. A renamed or copied file shares the same history. A re-encode has a different hash. Pending, draft and published files are blocked from repeat transfer until you manually change their state.
+
+Pending is recorded immediately before file selection. If Edge closes, a selector changes, or an upload fails, check RedNote before retrying. Finish the post manually if possible. Use mark with published, draft or ready after checking. Closing a form may discard an unsaved draft. An upload attempt does not establish that RedNote saved it.
+
+History lives in ~/Library/Application Support/RedNoteStudio/uploads.sqlite3 and login data in edge-profile alongside it. Keep these private. Deleting the database loses duplicate protection. The editor's history.db tracks editing jobs separately. Never commit Videos, runtime, browser profiles or database files.
+
+Run `/usr/bin/python3 -m unittest -v` for local tests. Include `PYTHONPATH=runtime` before the command to run the intercepted browser form test with Edge. It uses dummy bytes and intercepts all page requests locally. The live form can change independently.

@@ -8,3 +8,15 @@
 *.[aA][vV][iI]
 .DS_Store
 __pycache__/
+
+# Local upload dependencies, account state and history
+/runtime/
+/.venv/
+*.db*
+*.sqlite*
+*.log
+.env*
+cookies*.json
+storage_state*.json
+/profile/
+/edge-profile/
