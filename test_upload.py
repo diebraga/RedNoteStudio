@@ -34,9 +34,9 @@ class Browser(unittest.TestCase):
         try:
             from playwright.sync_api import sync_playwright
         except ImportError:
-            self.skipTest("Install Playwright to run the Edge fixture")
+            self.skipTest("Install Playwright to run the Chrome fixture")
         with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
-            browser = pw.chromium.launch(channel=os.environ.get("TEST_BROWSER", "msedge") or None, headless=True)
+            browser = pw.chromium.launch(channel=os.environ.get("TEST_BROWSER", "chrome") or None, headless=True)
             page = browser.new_page()
             page.route("**/*", lambda route: route.fulfill(content_type="text/html", body="""
             <input type=file accept="video/mp4"><input placeholder="标题">
@@ -78,3 +78,13 @@ class Form(unittest.TestCase):
         with self.assertRaises(ValueError):
             populate(page, Path("sample.mp4"), TITLE, BODY, self.fail)
         page.locator.return_value.set_input_files.assert_not_called()
+
+    def test_existing_chrome_no_auto_send(self):
+        from unittest.mock import patch
+        from uploader import current_chrome
+        path = Path("/tmp/lesson 1.mp4")
+        with patch("uploader.subprocess.run") as run, patch("builtins.input", return_value=""), patch("builtins.print"):
+            current_chrome(None, (path, "key", "ready"))
+            self.assertEqual(run.call_count, 2)
+            run.assert_any_call(["/usr/bin/open", "-a", "Google Chrome", URL], check=True)
+            run.assert_any_call(["/usr/bin/open", "-R", str(path)], check=True)

@@ -1,10 +1,11 @@
-"""Prepare a RedNote video in Edge. Publishing stays manual."""
+"""Prepare a RedNote video in Chrome. Publishing stays manual."""
 import argparse
 from collections import Counter
 import hashlib
 import os
 from pathlib import Path
 import sqlite3
+import subprocess
 import sys
 from urllib.parse import urlsplit
 
@@ -71,6 +72,18 @@ def populate(page, path, title, body, reserve):
     editor.fill(body)
 
 
+def current_chrome(db, item):
+    """Use macOS to open the existing browser without reading its profile."""
+    path = item[0]
+    subprocess.run(["/usr/bin/open", "-a", "Google Chrome", URL], check=True)
+    subprocess.run(["/usr/bin/open", "-R", str(path)], check=True)
+    print("Check the Chrome account. Drag the selected video to the empty form.")
+    print("Copy the title and description above. Publish or save manually.")
+    result = input("Result (published, draft, pending, or Enter for unchanged): ").strip()
+    if result in ("published", "draft", "pending"):
+        change(db, item, result)
+
+
 def upload(db, item, args):
     try:
         from playwright.sync_api import sync_playwright
@@ -78,8 +91,8 @@ def upload(db, item, args):
         raise ValueError("Install the upload dependencies using the README first.") from exc
     path = item[0]
     with sync_playwright() as pw:
-        browser = pw.chromium.launch_persistent_context(str(HOME / "edge-profile"),
-                                                       channel="msedge", headless=False)
+        browser = pw.chromium.launch_persistent_context(str(HOME / "chrome-profile"),
+                                                       channel="chrome", headless=False)
         try:
             page = browser.pages[0] if browser.pages else browser.new_page()
             page.goto(URL, wait_until="domcontentloaded")
@@ -88,13 +101,13 @@ def upload(db, item, args):
                 return
             try:
                 populate(page, path, args.title, args.description, lambda: change(db, item, "pending"))
-                print("Fields filled. Verify processing, text and hashtags. Publish manually in Edge.")
+                print("Fields filled. Verify processing, text and hashtags. Publish manually in Chrome.")
             except Exception as exc:
                 print("Preparation incomplete:", exc)
-                print("Check Edge before retrying. No automatic retry.")
+                print("Check Chrome before retrying. No automatic retry.")
                 raise
             finally:
-                input("Finish or save your draft in Edge, then press Enter to close Edge. ")
+                input("Finish or save your draft in Chrome, then press Enter to close Chrome. ")
             result = input("Confirmed on RedNote? Type published or draft, otherwise Enter: ")
             if result in ("published", "draft"):
                 change(db, (path, item[1], "pending"), result)
@@ -112,6 +125,8 @@ def main(argv=None):
     mark.add_argument("state", choices=["published", "draft", "ready", "unverified"])
     send = sub.add_parser("upload")
     send.add_argument("video", nargs="?")
+    send.add_argument("--current", action="store_true",
+                      help="Open your regular Chrome and reveal the file for manual drag and drop")
     send.add_argument("--title", default=TITLE)
     send.add_argument("--description", default=BODY)
     args = parser.parse_args(argv)
@@ -142,7 +157,10 @@ def main(argv=None):
                 raise ValueError("Already tracked. Check RedNote before marking ready again.")
             else:
                 print(item[0].name, item[2], args.title, args.description, sep="\n")
-                upload(db, item, args)
+                if args.current:
+                    current_chrome(db, item)
+                else:
+                    upload(db, item, args)
     except (Exception, KeyboardInterrupt) as exc:
         print("Stopped:", exc, file=sys.stderr)
         return 1
