@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from naming import video_number
 import sqlite3
 import subprocess
 import sys
@@ -38,7 +39,11 @@ def select_video(files, name):
     if name == "latest":
         return max(files, key=lambda p: (p.stat().st_mtime_ns, p.name), default=None)
     if name.isdecimal():
-        name = f"vid-{int(name):05}.mp4"
+        number = int(name)
+        matches = [p for p in files if video_number(p) == number]
+        if len(matches) > 1:
+            raise ValueError("Duplicate video number. Specify the full filename.")
+        return matches[0] if matches else None
     return next((p for p in files if p.name == name), None)
 
 

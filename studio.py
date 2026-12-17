@@ -1,6 +1,7 @@
 """Local Bubblegum to RedNote editor for macOS. Originals are read only."""
 import argparse, contextlib, fcntl, json, os, re, sqlite3, subprocess as sp, tempfile, time
 from pathlib import Path
+from naming import next_export
 from difflib import SequenceMatcher
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -277,8 +278,7 @@ def process(path,cache,output,db):
         print('Selected',cuts,flush=True)
         result=render(files,meta,cuts,work,helper,w/h)
         if key!=signature(path): raise ValueError('Recording changed during editing')
-        highest=max([int(p.stem[4:]) for p in output.glob('vid-*.mp4') if p.stem[4:].isdigit()]+[0])
-        dest=output/('vid-%05d.mp4'%(highest+1))
+        dest=next_export(output, path)
         # Same-volume link is atomic and refuses to replace an existing edit.
         os.link(result,dest)
         db.execute('insert or replace into jobs values(?,?)',(key,str(dest)))

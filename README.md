@@ -4,7 +4,7 @@ Run **Automatic.command** once from this folder on macOS. This registers a per-u
 
 - Input is ~/Downloads/Bubblegum Videos/. Set that location in Bubblegum. The first run skips existing clips. Only new bubblegum-*.webm recordings and complete five-file session folders are considered. Files must be stable across two polls.
 - **Manual.command** accepts a dragged file or session folder. It retries failed edits. The same source will not be exported twice while its recorded output exists.
-- Output is Videos/vid-00001.mp4 and up. Only final 1080 × 1920 MP4s are saved locally. Do not put these in Git. Originals are never modified. No upload or social posting.
+- Output uses `Videos/vid-00009-2026-12-17.mp4` (example). The number continues across days. The date comes from the Bubblegum save timestamp converted to the Mac’s local time zone at export. If the source name lacks a valid timestamp, the editor uses the modification time of the original media. Older undated files keep their names. Numeric commands such as `./rednote inspect 9` work with both formats. Only final 1080 × 1920 MP4s are saved locally. Do not put these in Git. Originals are never modified. No upload or social posting.
 - Logs, temporary processing, the compiled helper and SQLite history reside under ~/Library/Application Support/RedNoteStudio/. If no file appears check studio.log for missing permissions, dependencies or an unsupported lesson. Logs can contain recognized text.
 - Requires /usr/bin/python3 with Pillow, NumPy and SciPy, Swift command line tools, FFmpeg, Tesseract and whisper-cli with ~/.cache/openwhispr/whisper-models/ggml-base.bin. The bundled chi_sim.traineddata is from https://github.com/tesseract-ocr/tessdata_fast under Apache 2.0 (LICENSE-tessdata).
 

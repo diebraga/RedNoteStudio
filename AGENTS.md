@@ -2,6 +2,8 @@
 
 Editing ends at the local MP4. Never open Creator Center, send a file or queue an upload as a side effect of editing, exporting or scanning. Wait for a separate, explicit upload request identifying the video. Upload does not authorize publication, scheduling, saving a draft, or editing metadata.
 
+For every export, including custom edits, use naming.next_export(output_folder, original_source) for vid-NNNNN-YYYY-MM-DD.mp4. Use the original recording for the date, even for multiple cuts from one recording.
+
 ## On an explicit request to upload
 
 1. Run ./rednote inspect latest (or the requested number). Use the single path returned. Stop on errors or exit 2. Never substitute another file. For unverified older material check possible duplicates before sending.
