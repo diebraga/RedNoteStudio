@@ -2,6 +2,9 @@
 from pathlib import Path
 
 TEMPLATES = {
+    "Historique-Instagram.csv": (
+        "jour,fichier,statut,date_dublin,heure_dublin,compte,titre,id_instagram\n"
+    ),
     "Historique-RedNote.md": (
         "# Historique RedNote\n\n"
         "| Jour | Fichier | Statut | Date (Dublin) | Heure | Titre |\n"

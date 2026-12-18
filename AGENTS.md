@@ -15,3 +15,5 @@ For every export, including custom edits, use naming.next_export(output_folder, 
 Minimize output. Reuse the app handle and fresh element IDs, batch deterministic actions and check the resulting state. Avoid screenshots, unrelated tabs, full page dumps and repeat login checks.
 
 For platform-specific requests, consult Suivi/RedNote.md or Suivi/TikTok.md and the matching local history if available. Keep private records in Suivi, never in Videos. Only record confirmed states. Never infer permission to publish from editing.
+
+For explicit Instagram scheduling requests, follow docs/instagram.md. Check Suivi/Historique-Instagram.csv and Meta before uploading. Keep Instagram scheduling separate from editing and other platforms.

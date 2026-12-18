@@ -65,9 +65,16 @@ Run `/usr/bin/python3 -m unittest -v` for local tests. Include `PYTHONPATH=runti
 
 ## Private posting history
 
-The editor and the upload or mark commands create missing RedNote and TikTok
+The editor and the upload or mark commands create missing RedNote, TikTok and Instagram
 history files in `Suivi/` beside `Videos/`. Existing files, even empty ones,
 are preserved. Read-only CLI lookups do not initialize these files.
 Keep platform guides in `Suivi/` and only exported videos in `Videos/`.
 Both folders are ignored by Git. Update posting records after verifying the
 platform status. Initialization never schedules or publishes a video.
+
+## Instagram Reels
+
+See the [Instagram scheduling guide](docs/instagram.md) for batch planning,
+bilingual captions, duplicate checks and verification in Meta Business Suite.
+Scheduling is a separate browser workflow. Track results privately in
+`Suivi/Historique-Instagram.csv`.
