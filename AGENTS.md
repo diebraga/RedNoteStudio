@@ -13,3 +13,5 @@ For every export, including custom edits, use naming.next_export(output_folder, 
 5. Record ./rednote mark FILENAME uploaded --sha256 HASH after confirmation or pending for an uncertain transfer. Use the exact name and hash from step 1. If history is unwritable, report it. Never mark published from upload success.
 
 Minimize output. Reuse the app handle and fresh element IDs, batch deterministic actions and check the resulting state. Avoid screenshots, unrelated tabs, full page dumps and repeat login checks.
+
+For platform-specific requests, consult Suivi/RedNote.md or Suivi/TikTok.md and the matching local history if available. Keep private records in Suivi, never in Videos. Only record confirmed states. Never infer permission to publish from editing.

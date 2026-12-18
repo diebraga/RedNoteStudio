@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from posting_history import ensure_histories
 from naming import video_number
 import sqlite3
 import subprocess
@@ -180,6 +181,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     previous = os.umask(0o077)
     try:
+        if args.action not in ("inspect", "list", "history", "status"):
+            ensure_histories(VIDEOS.parent)
         if args.action == "inspect":
             return inspect_video(args.video)
         HOME.mkdir(parents=True, exist_ok=True)

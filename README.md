@@ -62,3 +62,12 @@ Playwright records pending immediately before file selection. If Chrome closes, 
 History lives in ~/Library/Application Support/RedNoteStudio/uploads.sqlite3 and login data in chrome-profile alongside it. Keep these private. Deleting the database loses duplicate protection. The editor's history.db tracks editing jobs separately. Never commit Videos, runtime, browser profiles or database files.
 
 Run `/usr/bin/python3 -m unittest -v` for local tests. Include `PYTHONPATH=runtime` before the command to run the intercepted browser form test with Chrome. It uses dummy bytes and intercepts all page requests locally. The live form can change independently.
+
+## Private posting history
+
+The editor and the upload or mark commands create missing RedNote and TikTok
+history files in `Suivi/` beside `Videos/`. Existing files, even empty ones,
+are preserved. Read-only CLI lookups do not initialize these files.
+Keep platform guides in `Suivi/` and only exported videos in `Videos/`.
+Both folders are ignored by Git. Update posting records after verifying the
+platform status. Initialization never schedules or publishes a video.

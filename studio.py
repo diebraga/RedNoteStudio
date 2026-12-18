@@ -1,6 +1,7 @@
 """Local Bubblegum to RedNote editor for macOS. Originals are read only."""
 import argparse, contextlib, fcntl, json, os, re, sqlite3, subprocess as sp, tempfile, time
 from pathlib import Path
+from posting_history import ensure_histories
 from naming import next_export
 from difflib import SequenceMatcher
 import numpy as np
@@ -298,6 +299,7 @@ def main():
     parser.add_argument('--output',type=Path,default=OUTPUT)
     parser.add_argument('--folder',type=Path,default=SOURCE)
     args=parser.parse_args()
+    ensure_histories(Path(__file__).resolve().parent)
     args.cache.mkdir(parents=True,exist_ok=True)
     db=sqlite3.connect(args.cache/'history.db')
     db.execute('create table if not exists jobs(key text primary key, result text)')

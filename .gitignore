@@ -20,3 +20,8 @@ cookies*.json
 storage_state*.json
 /profile/
 /edge-profile/
+
+# Local publishing guides and private histories
+/Suivi/
+Historique-RedNote.md
+Historique-TikTok.csv
