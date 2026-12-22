@@ -1,5 +1,12 @@
 # RedNote Studio
 
+## Mandarin series titles
+
+Start every proposed or published title with `Day N | 中文标题`. For Instagram and TikTok use that same first line. Write the description in Chinese, refer to the actual clip, and end the prose with a question about pronunciation before relevant hashtags.
+
+The assistant determines N from the private RedNote history in Suivi, including daily logs. Reuse the assigned day for the entire batch, retries and cross-posts. For a new batch use the last confirmed published series day plus one. Check ambiguous or scheduled entries against Creator before assigning a new day. Never count clips or calendar gaps. Supply --day automatically when preparing an upload. Record the day with the filename in the private posting history. This convention does not authorize posting.
+
+
 Editing ends at the local MP4. Never open Creator Center, send a file or queue an upload as a side effect of editing, exporting or scanning. Wait for a separate, explicit upload request identifying the video. Upload does not authorize publication, scheduling, saving a draft, or editing metadata.
 
 For every export, including custom edits, use naming.next_export(output_folder, original_source) for vid-NNNNN-YYYY-MM-DD.mp4. Use the original recording for the date, even for multiple cuts from one recording.

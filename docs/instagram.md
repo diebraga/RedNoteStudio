@@ -11,9 +11,9 @@ Use this workflow only when the user explicitly asks to schedule Instagram Reels
 ## Schedule each Reel
 
 1. Choose **Create reel** and verify **Share to** shows only the intended Instagram profile. Check the audience. Do not enable Facebook cross-posting.
-2. Select **Add video**, choose one MP4 and check the preview. In **Caption reel**, start with the day and a specific English hook. Add a natural Chinese line, relevant hashtags and a final question about pronunciation.
+2. Select **Add video**, choose one MP4 and check the preview. In **Caption reel**, start with Day N | followed by a specific Chinese title. Add a natural Chinese line, relevant hashtags and a final question about pronunciation.
 
-   > Day 2 of speaking Chinese | Making plans with friends 🎬
+   > Day 2 | 用中文约朋友出门 🎬
    > 说中文第二天｜用中文约朋友出门！
    > #LearnChinese #学中文
    > 你们觉得我的发音怎么样？

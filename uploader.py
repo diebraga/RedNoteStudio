@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 from posting_history import ensure_histories
 from naming import video_number
+import re
 import sqlite3
 import subprocess
 import sys
@@ -17,6 +18,15 @@ HOME = Path.home() / "Library/Application Support/RedNoteStudio"
 URL = "https://creator.rednote.com/publish/publish?from=menu&target=video"
 TITLE = "今天的中文发音挑战"
 BODY = "我正在努力学中文！你们觉得我的发音怎么样？有什么建议吗？😊\n#学中文 #中文发音 #多邻国"
+
+
+def series_title(day, title):
+    if day < 1:
+        raise ValueError("Series day must be positive")
+    topic = re.sub(r"^(?:day\s+\d+\s*[|｜]\s*)+", "", title.strip(), flags=re.I)
+    if not re.search(r"[一-鿿]", topic):
+        raise ValueError("Provide a Chinese title")
+    return f"Day {day} | {topic}"
 
 
 def digest(path):
@@ -176,11 +186,14 @@ def main(argv=None):
     mode.add_argument("--playwright", action="store_true", help="Opt into a separate Chrome profile")
     mode.add_argument("--current", action="store_true",
                       help="Open your regular Chrome and reveal the file for manual drag and drop")
+    send.add_argument("--day", required=True, type=int, help="Series day from posting history")
     send.add_argument("--title", default=TITLE)
     send.add_argument("--description", default=BODY)
     args = parser.parse_args(argv)
     previous = os.umask(0o077)
     try:
+        if args.action == "upload":
+            args.title = series_title(args.day, args.title)
         if args.action not in ("inspect", "list", "history", "status"):
             ensure_histories(VIDEOS.parent)
         if args.action == "inspect":

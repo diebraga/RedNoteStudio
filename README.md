@@ -1,5 +1,12 @@
 # RedNote Studio
 
+## Mandarin series titles
+
+Start every proposed or published title with `Day N | 中文标题`. For Instagram and TikTok use that same first line. Write the description in Chinese, refer to the actual clip, and end the prose with a question about pronunciation before relevant hashtags.
+
+The assistant determines N from the private RedNote history in Suivi, including daily logs. Reuse the assigned day for the entire batch, retries and cross-posts. For a new batch use the last confirmed published series day plus one. Check ambiguous or scheduled entries against Creator before assigning a new day. Never count clips or calendar gaps. Supply --day automatically when preparing an upload. Record the day with the filename in the private posting history. This convention does not authorize posting.
+
+
 Run **Automatic.command** once from this folder on macOS. This registers a per-user LaunchAgent named local.webmirror.rednotestudio at login. Allow Documents and Downloads access if macOS asks. No browser, ChatGPT or WebMirror process needs to remain open for editing. Use **Stop.command** between jobs to unregister. Re-run Automatic after moving this folder.
 
 - Input is ~/Downloads/Bubblegum Videos/. Set that location in Bubblegum. The first run skips existing clips. Only new bubblegum-*.webm recordings and complete five-file session folders are considered. Files must be stable across two polls.
@@ -30,14 +37,14 @@ cd ~/Documents/RedNoteStudio
 
 ### Use an existing Chrome login
 
-Run `./rednote upload 8` (or `./rednote upload latest`) to open Creator Center in regular Chrome and reveal the MP4 in Finder. Check that the active Chrome profile is the right one. Drag the selected file to the form, copy the suggested text from Terminal, then record the result in Terminal. Enter alone keeps the previous state. If interrupted after dragging, use `./rednote mark 8 pending` before retrying. This mode does not read cookies, control the tab or send files automatically.
+Run `./rednote upload 8 --day 2` (or `./rednote upload latest --day 6`) to open Creator Center in regular Chrome and reveal the MP4 in Finder. Check that the active Chrome profile is the right one. Drag the selected file to the form, copy the suggested text from Terminal, then record the result in Terminal. Enter alone keeps the previous state. If interrupted after dragging, use `./rednote mark 8 pending` before retrying. This mode does not read cookies, control the tab or send files automatically.
 
 ### Optional Playwright mode
 
 Playwright uses its own persistent Chrome profile. Sign in once there even if regular Chrome is already signed in. Existing Edge profiles are left untouched.
 
 1. Compare the initial list against your posts and drafts in RedNote Creator. Record any existing posts with `./rednote mark 2 published` or drafts with `./rednote mark 3 draft`. These commands only update local history.
-2. Run `./rednote upload 6 --playwright` for vid-00006.mp4. A filename such as `./rednote upload lesson.mp4` also works. The terminal previews a preset Chinese title and a request for pronunciation feedback. Customize them with `--title '北京的四季' --description '我的发音怎么样？ #学中文'`.
+2. Run `./rednote upload 6 --day 2 --playwright` for vid-00006.mp4. A filename such as `./rednote upload lesson.mp4 --day 6` also works. The terminal previews a preset Chinese title and a request for pronunciation feedback. Customize them with `--title '北京的四季' --description '我的发音怎么样？ #学中文'`.
 3. Sign in to the dedicated Chrome profile and make sure the right account and an empty video form are visible. Type SEND in Terminal to start transferring this file. Any other input cancels. Selecting the file can start a remote upload immediately.
 4. Check processing, captions, title, thumbnail and hashtags in Chrome. Tags are plain text and may need selection in the portal. Publish or save a draft yourself. Only press Enter in Terminal when finished, as this closes the dedicated browser.
 5. Type published or draft after confirming that result on RedNote. Press Enter to leave it pending if uncertain. No website history is imported.
