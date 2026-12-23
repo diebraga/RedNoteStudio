@@ -1,5 +1,81 @@
 # Journal de conception de RedNote Studio
 
+## 23 décembre 2026 — Publier depuis une application iOS
+
+État — plan seulement, application iOS en pause. Aucun appel d’API développé ni testé. Aucun jeton, cookie, identifiant de compte ou enregistrement HAR dans ce fichier ni dans Git.
+
+### Objectifs
+
+1. Choisir un MP4 terminé sur l’iPhone, relire titre et description, puis publier sur Instagram, TikTok et RedNote sans ouvrir le Mac.
+2. Garder une validation humaine par vidéo et par plateforme. Le montage reste séparé de la publication.
+3. Utiliser uniquement les voies officielles, pour ne pas mettre les comptes en danger.
+
+### Décision sur reverse-api-engineer
+
+[L’outil](https://github.com/kalil0321/reverse-api-engineer) enregistre le trafic d’un site dans un navigateur, puis génère un client d’API. Il tourne sur ordinateur, pas sur iOS. Non retenu pour publier.
+
+- RedNote a annoncé en mars 2026 le bannissement des comptes gérés par des outils d’IA ou dont les posts sont entièrement créés et publiés par eux ([China Daily](https://www.chinadailyhk.com/article/630610)). Texte original de RedNote non consulté.
+- Selon des sources non officielles, les appels web de RedNote sont signés. Un client généré peut casser à chaque changement. Ne pas contourner ces protections.
+- Une capture peut contenir des cookies de session.
+
+### Voies retenues
+
+| Plateforme | Voie | Serveur | Dernière action |
+|---|---|---|---|
+| Instagram | API officielle, compte professionnel | Oui | Notre app, après validation |
+| TikTok | Share Kit iOS, ou brouillon par API | Non pour Share Kit, oui pour les brouillons | L’utilisateur, dans TikTok |
+| RedNote | Feuille de partage iOS, à tester | Non | L’utilisateur, dans RedNote |
+
+L’API directe de TikTok n’est pas retenue. Une app non auditée ne publie qu’en privé, et les [règles](https://developers.tiktok.com/doc/content-sharing-guidelines) refusent les outils réservés à ses propres comptes. Aucune API publique de publication RedNote trouvée.
+
+### Appels Instagram
+
+Source — [Content Publishing](https://developers.facebook.com/documentation/instagram-platform/content-publishing). Permissions avec Instagram Login — `instagram_business_basic` et `instagram_business_content_publish`.
+
+| Étape | Appel | Points clés |
+|---|---|---|
+| Vérifier la limite | `GET graph.instagram.com/<VERSION>/<IG_ID>/content_publishing_limit` | 100 posts par 24 h glissantes. La même page cite aussi 50 pour les carrousels |
+| Créer le conteneur | `POST graph.instagram.com/<VERSION>/<IG_ID>/media` | `media_type=REELS`, `video_url`, `caption`. Conserver l’`id` reçu |
+| Suivre le traitement | `GET graph.instagram.com/<VERSION>/<CONTAINER_ID>?fields=status_code` | Attendre `FINISHED` avant de publier |
+| Publier | `POST graph.instagram.com/<VERSION>/<IG_ID>/media_publish` | `creation_id` = conteneur. Conserver l’identifiant du post |
+
+`video_url` doit être accessible publiquement au moment de l’appel. L’envoi direct du fichier passe par `upload_type=resumable` et `POST rupload.facebook.com/ig-api-upload/<VERSION>/<CONTAINER_ID>`, réservé aux apps utilisant Facebook Login for Business. Aucun paramètre de programmation trouvé dans ce guide. Prévoir que notre serveur appelle `media_publish` à l’heure choisie.
+
+### Appels TikTok
+
+Share Kit d’abord ([guide](https://developers.tiktok.com/doc/share-kit-ios-quickstart-v2)) — enregistrer le MP4 dans Photos, puis `TikTokShareRequest(localIdentifiers:mediaType:redirectURI:)` et `send`. Il faut une app déclarée chez TikTok, l’accès à Photos et un lien universel. Un retour `20015` signifie brouillon, pas publication.
+
+Brouillons ensuite si besoin ([guide](https://developers.tiktok.com/doc/content-posting-api-get-started-upload-content)), avec la permission `video.upload` approuvée.
+
+| Étape | Appel | Points clés |
+|---|---|---|
+| Ouvrir l’envoi | `POST open.tiktokapis.com/v2/post/publish/inbox/video/init/` | `source=FILE_UPLOAD`, un seul bloc jusqu’à 64 Mo. Conserver `publish_id` |
+| Envoyer le MP4 | `PUT <upload_url>` | URL valable 1 heure |
+| Suivre l’état | `POST open.tiktokapis.com/v2/post/publish/status/fetch/` | `SEND_TO_USER_INBOX` = à terminer dans TikTok. `PUBLISH_COMPLETE` = publié |
+
+Maximum 5 brouillons en attente par 24 h. L’exemple d’envoi vidéo ne transmet pas de légende. Prévoir un bouton pour la copier.
+
+### Notre API, appelée par l’app iOS
+
+Proposition, uniquement pour Instagram au départ. Les secrets et jetons restent sur le serveur. L’app s’authentifie auprès de lui.
+
+| Appel | Rôle |
+|---|---|
+| `POST /videos` | Recevoir le MP4 et son empreinte, refuser un doublon |
+| `POST /posts` | Créer une publication avec vidéo, plateforme, jour, texte approuvé et heure UTC facultative |
+| `GET /posts/<id>` | Lire l’état vérifié et l’identifiant du post |
+| `DELETE /posts/<id>` | Annuler avant l’envoi |
+
+États — prêt, programmé, envoi, traitement, publié, échec, inconnu. Après une coupure, vérifier la plateforme avant tout nouvel essai. Un créneau dépassé n’est jamais publié automatiquement.
+
+### Étapes et tests
+
+1. **Version 1, sans serveur.** Aperçu, copie du titre et du corps, feuille de partage. Tester sur un vrai iPhone si RedNote, Instagram et TikTok acceptent le MP4 1080 × 1920, et si le texte doit être collé.
+2. **Version 2, Instagram.** Confirmer le type de compte et l’accès de l’app Meta, puis publier une seule vidéo approuvée. Tester ensuite l’heure programmée, la double pression et la perte de réseau.
+3. **Version 3, brouillons TikTok.** Seulement si Share Kit ne suffit pas et si TikTok approuve l’app.
+
+À confirmer — conditions de RedNote sur le partage depuis une app tierce, existence d’un SDK officiel accessible hors de Chine, coût de l’hébergement et du compte développeur Apple.
+
 ## 22 décembre 2026 — Du montage à la programmation sur iPhone
 
 Méthode de [Craft Anything](https://github.com/storytold/craft-anything) appliquée manuellement en mode clean room. Observer les écrans et les résultats visibles, proposer une interface originale, comparer chaque résultat et consigner les écarts. Aucun jeton, cookie, code de plateforme ou identifiant de compte dans ce fichier. Les confirmations individuelles restent dans Suivi.
